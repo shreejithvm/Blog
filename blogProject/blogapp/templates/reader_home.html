@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reader Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home_view' %}">BlogApp</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'blog_list' %}">Blogs</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home_view' %}">Home</a></li>
+      </ul>
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item"><span class="nav-link">Hello, {{ user.username }}</span></li>
+          <li class="nav-item"><a class="btn btn-outline-secondary btn-sm" href="{% url 'logout_view' %}">Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login_view' %}">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'register_view' %}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="card-title">Welcome {{ user.get_full_name|default:user.username }}</h2>
+          <p class="card-text">You are signed in as <strong>Reader</strong>. Browse posts and leave comments.</p>
+          <a href="{% url 'blog_list' %}" class="btn btn-primary">Browse All Blogs</a>
+        </div>
+      </div>
+
+      <!-- Optional: show recent posts if 'blogs' passed in context -->
+      {% if blogs %}
+        <h5 class="mb-3">Latest posts</h5>
+        {% for blog in blogs|slice:":5" %}
+          <div class="card mb-2">
+            <div class="card-body">
+              <h5 class="card-title">{{ blog.title }}</h5>
+              <p class="card-text">{{ blog.content|truncatewords:25 }}</p>
+              <a href="{% url 'blog_detail' blog.id %}" class="btn btn-sm btn-outline-primary">Read more</a>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">Quick Links</h6>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="{% url 'blog_list' %}">All Blogs</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'home_view' %}">Site Home</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
